@@ -15,10 +15,11 @@ Employees submit IT tickets. Technicians triage, assign, and resolve them. Admin
 
 <p>
   <img src="docs/screenshots/06-dark-queue.png" width="200" alt="Same queue in dark mode" />
-  <img src="docs/screenshots/05-live-supabase-technician.png" width="200" alt="Hosted Supabase: a technician resolving a ticket, captured before the 1.1.0 visual polish" />
+  <img src="docs/screenshots/05-requester-queue.png" width="200" alt="Requester queue showing only tickets the signed-in employee submitted" />
+  <img src="docs/screenshots/07-admin-profile.png" width="200" alt="Admin profile with role badge, assigned-ticket stats, and staff permissions" />
 </p>
 
-The dark queue is the same demo data with Appearance set to Dark. The second shot is the app on a hosted Supabase project (no demo banner): a test ticket assigned, commented, and resolved. That project is paused, so the shot was not retaken for 1.1.0. The screen is the same; spacing, contrast, and the section title have since been tightened.
+The dark queue is the same demo data with Appearance set to Dark. The requester queue is Alex Rivera signed in as a requester: only the four tickets they submitted are listed. The admin profile is Jordan Lee signed in as Admin, with staff permissions and a ticket assigned to them.
 
 ## Features
 
