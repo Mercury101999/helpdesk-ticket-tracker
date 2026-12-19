@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
 
 import { useTheme } from '@/components/ThemeProvider';
-import { Badge, Button, Chip, Field } from '@/components/ui';
+import { Badge, Button, Chip, Field, PriorityBadge } from '@/components/ui';
 import { useData } from '@/lib/DataProvider';
 import { errorMessage } from '@/lib/errors';
 import { timeAgo } from '@/lib/format';
@@ -96,8 +96,8 @@ export default function TicketDetail() {
           </Text>
           <Text style={[s.h1, { marginVertical: 8 }]}>{ticket.title}</Text>
           <View style={[s.row, { marginBottom: 10 }]}>
-            <Badge text={ticket.status} tone={statusTone[ticket.status]} />
-            <Badge text={ticket.priority} tone={priorityTone[ticket.priority]} />
+            <Badge text={ticket.status} tone={statusTone[ticket.status]} accessibilityLabel={`Status: ${label(ticket.status)}`} />
+            <PriorityBadge priority={ticket.priority} tone={priorityTone[ticket.priority]} />
           </View>
           <Text style={s.body}>{ticket.description}</Text>
           <Text style={[s.muted, { marginTop: 10 }]}>

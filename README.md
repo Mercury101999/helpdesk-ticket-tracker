@@ -8,8 +8,8 @@ Employees submit IT tickets. Technicians triage, assign, and resolve them. Admin
 
 <p>
   <img src="docs/screenshots/01-sign-in.png" width="200" alt="Sign in with demo role picker" />
-  <img src="docs/screenshots/02-ticket-list.png" width="200" alt="Ticket queue with status counts and filters" />
-  <img src="docs/screenshots/03-ticket-detail.png" width="200" alt="Ticket detail with technician actions and comments" />
+  <img src="docs/screenshots/02-ticket-list.png" width="200" alt="Ticket queue with search, status filters, and filled priority badges" />
+  <img src="docs/screenshots/03-ticket-detail.png" width="200" alt="Ticket detail with technician actions, filled priority badge, and comments" />
   <img src="docs/screenshots/04-new-ticket-validation.png" width="200" alt="New ticket form with validation" />
 </p>
 
@@ -23,7 +23,7 @@ The dark queue is the same demo data with Appearance set to Dark. The requester 
 
 ## Features
 
-- **Ticket queue**: status counts you can tap to filter, status and priority chips, color-coded badges, sorted by priority then newest.
+- **Ticket queue**: search plus status counts and chips that filter together, a visible active-filter summary, empty states when nothing matches, filled priority badges, and sorting by priority then newest.
 - **Ticket detail**: description, requester, assignee, comment thread, and technician-only controls for status and assignment, including "Assign to me".
 - **New ticket form**: category (hardware, software, network, access, other), priority (low through urgent), and client-side validation that matches the database `CHECK` constraints. Comments use the same 1–2,000 character limit.
 - **Auth**: email and password sign-in and sign-up through Supabase Auth. New users get a `requester` profile automatically.
@@ -140,9 +140,9 @@ With no `.env`, the app opens in **demo mode**. Pick Requester, Technician, or A
 
 ## Testing and CI
 
-- **Unit tests** cover form and comment validation, ticket sorting and filtering, the client-side RLS mirror, status transitions (`resolved_at` handling), relative timestamps, and contrast of the light and dark palettes.
+- **Unit tests** cover form and comment validation, ticket sorting and filtering (including search), the client-side RLS mirror, status transitions (`resolved_at` handling), relative timestamps, and contrast of the light and dark palettes.
 - **Data-provider tests** cover demo mode: create, assign, resolve, comment, sign-in by demo email, rejection of an unknown email, and sign-out.
-- **Screen tests** (React Native Testing Library) render sign-in, the ticket list, profile, the new-ticket form, and ticket detail: role-based visibility, status filtering from the summary and the chips, validation errors, and a successful submit.
+- **Screen tests** (React Native Testing Library) render sign-in, the ticket list, profile, the new-ticket form, and ticket detail: role-based visibility, status filtering from the summary and the chips, search, empty filter results, priority badge labels, validation errors, and a successful submit.
 - **CI** (GitHub Actions, every push and pull request): `npm ci`, typecheck, lint, Jest, the Supabase migration and RLS smoke test, web export, and iOS and Android bundle exports.
 
 ## What I learned

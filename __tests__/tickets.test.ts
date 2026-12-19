@@ -35,6 +35,13 @@ describe('filterTickets', () => {
     expect(filterTickets(MOCK_TICKETS, 'open', 'urgent').map((x) => x.id)).toEqual([1042]);
     expect(filterTickets(MOCK_TICKETS, 'closed', 'low')).toEqual([]);
   });
+
+  it('narrows by title, ticket number, or category and still honors status', () => {
+    expect(filterTickets(MOCK_TICKETS, 'all', 'all', 'wi-fi').map((x) => x.id)).toEqual([1042]);
+    expect(filterTickets(MOCK_TICKETS, 'all', 'all', '1041').map((x) => x.id)).toEqual([1041]);
+    expect(filterTickets(MOCK_TICKETS, 'open', 'all', 'access').map((x) => x.id).sort()).toEqual([1039, 1040]);
+    expect(filterTickets(MOCK_TICKETS, 'closed', 'all', 'wi-fi')).toEqual([]);
+  });
 });
 
 describe('visibleTicketsFor (RLS mirror)', () => {

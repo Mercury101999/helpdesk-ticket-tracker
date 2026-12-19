@@ -65,8 +65,31 @@ describe('TicketList screen', () => {
     await screen.findByText(/All tickets \(technician view\)/);
     await fireEvent.press(screen.getByRole('button', { name: /3 Open/ }));
     expect(screen.queryByText('VPN disconnects every 10 minutes')).toBeNull();
+    expect(screen.getByText(/Showing 3 of 7 tickets/)).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Clear filters' }));
     expect(screen.getByText('VPN disconnects every 10 minutes')).toBeTruthy();
+  });
+
+  it('shows an empty state when a status filter matches nothing', async () => {
+    await renderAs('technician', <TicketList />);
+    await screen.findByText(/All tickets \(technician view\)/);
+    await fireEvent.press(screen.getByRole('button', { name: 'Filter status: Closed' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Filter priority: Urgent' }));
+    expect(screen.getByText('No Closed tickets')).toBeTruthy();
+    expect(screen.getByText(/Nothing in the queue is closed with urgent priority/)).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Show all tickets' }));
+    expect(screen.getByText('Cannot connect to office Wi-Fi')).toBeTruthy();
+  });
+
+  it('searches alongside the status filter and labels priority badges', async () => {
+    await renderAs('technician', <TicketList />);
+    await screen.findByText(/All tickets \(technician view\)/);
+    expect(screen.getAllByLabelText('Priority: Urgent').length).toBeGreaterThan(0);
+    await fireEvent.changeText(screen.getByLabelText('Search tickets'), 'Wi-Fi');
+    expect(screen.getByText('Cannot connect to office Wi-Fi')).toBeTruthy();
+    expect(screen.queryByText('Laptop will not power on')).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Filter status: Closed' }));
+    expect(screen.getByText('No Closed tickets')).toBeTruthy();
   });
 });
 
