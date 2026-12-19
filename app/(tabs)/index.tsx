@@ -1,9 +1,9 @@
 import { Link } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { FlatList, Pressable, ScrollView, Text, View } from 'react-native';
+import { FlatList, Pressable, Text, useWindowDimensions, View } from 'react-native';
 
 import { useTheme } from '@/components/ThemeProvider';
-import { Badge, Button, Chip, EmptyState } from '@/components/ui';
+import { Badge, Button, Chip, EmptyState, Field, PriorityBadge } from '@/components/ui';
 import { useData } from '@/lib/DataProvider';
 import { timeAgo } from '@/lib/format';
 import { pressFeedback } from '@/lib/theme';
@@ -13,18 +13,31 @@ import { isStaff, label, Priority, PRIORITIES, Status, STATUSES } from '@/lib/ty
 export default function TicketList() {
   const { tickets, user, profiles } = useData();
   const { c, s, status: statusTone, priority: priorityTone } = useTheme();
+  const { width } = useWindowDimensions();
+  const compactStats = width < 520;
   const [status, setStatus] = useState<Status | 'all'>('all');
   const [priority, setPriority] = useState<Priority | 'all'>('all');
-  const filtersOn = status !== 'all' || priority !== 'all';
+  const [query, setQuery] = useState('');
+  const filtersOn = status !== 'all' || priority !== 'all' || query.trim().length > 0;
 
-  const visible = useMemo(() => sortTickets(filterTickets(tickets, status, priority)), [tickets, status, priority]);
+  const visible = useMemo(
+    () => sortTickets(filterTickets(tickets, status, priority, query)),
+    [tickets, status, priority, query],
+  );
   const counts = useMemo(() => countByStatus(tickets), [tickets]);
   const nameOf = (id: string | null) => profiles.find((p) => p.id === id)?.full_name ?? 'Unassigned';
 
   function clearFilters() {
     setStatus('all');
     setPriority('all');
+    setQuery('');
   }
+
+  const activeParts = [
+    status !== 'all' ? label(status) : null,
+    priority !== 'all' ? `${label(priority)} priority` : null,
+    query.trim() ? `“${query.trim()}”` : null,
+  ].filter(Boolean);
 
   return (
     <View style={s.screen}>
@@ -32,6 +45,7 @@ export default function TicketList() {
         data={visible}
         keyExtractor={(t) => String(t.id)}
         contentContainerStyle={s.content}
+        keyboardShouldPersistTaps="handled"
         ListHeaderComponent={
           <View style={{ gap: 10, marginBottom: 4 }}>
             <Text style={s.muted}>{isStaff(user) ? 'All tickets (technician view)' : 'My tickets'} · {tickets.length} total</Text>
@@ -50,6 +64,7 @@ export default function TicketList() {
                     style={(state) => [
                       s.card,
                       s.stat,
+                      compactStats ? { flexBasis: '47%', minWidth: 140 } : null,
                       {
                         borderLeftColor: tone.solid,
                         backgroundColor: selected ? tone.bg : c.card,
@@ -63,6 +78,16 @@ export default function TicketList() {
                 );
               })}
             </View>
+            <Field
+              label="Search tickets"
+              value={query}
+              onChangeText={setQuery}
+              placeholder="Title, ticket number, or category"
+              autoCapitalize="none"
+              autoCorrect={false}
+              returnKeyType="search"
+              accessibilityLabel="Search tickets"
+            />
             <View style={[s.row, { justifyContent: 'space-between' }]}>
               <Text style={s.muted}>Sorted by priority, then newest.</Text>
               {filtersOn ? (
@@ -72,7 +97,7 @@ export default function TicketList() {
               ) : null}
             </View>
             <Text style={s.fieldLabel}>Status</Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+            <View style={s.row}>
               {(['all', ...STATUSES] as const).map((st) => (
                 <Chip
                   key={st}
@@ -83,9 +108,9 @@ export default function TicketList() {
                   accessibilityLabel={`Filter status: ${label(st)}`}
                 />
               ))}
-            </ScrollView>
+            </View>
             <Text style={s.fieldLabel}>Priority</Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+            <View style={s.row}>
               {(['all', ...PRIORITIES] as const).map((p) => (
                 <Chip
                   key={p}
@@ -96,13 +121,31 @@ export default function TicketList() {
                   accessibilityLabel={`Filter priority: ${label(p)}`}
                 />
               ))}
-            </ScrollView>
+            </View>
+            {filtersOn ? (
+              <View
+                style={[s.card, { paddingVertical: 10, backgroundColor: status !== 'all' ? statusTone[status].bg : c.card, borderColor: status !== 'all' ? statusTone[status].solid : c.border }]}
+                accessibilityRole="text"
+                accessibilityLiveRegion="polite"
+                accessibilityLabel={`Showing ${visible.length} of ${tickets.length} tickets. ${activeParts.join(', ')}.`}>
+                <Text style={[s.body, { fontWeight: '700' }]}>
+                  Showing {visible.length} of {tickets.length} tickets
+                </Text>
+                <Text style={s.muted}>{activeParts.join(' · ')}</Text>
+              </View>
+            ) : null}
           </View>
         }
         ListEmptyComponent={
           filtersOn ? (
-            <EmptyState title="No tickets match" body="Nothing in the queue has this status and priority.">
-              <Button title="Clear filters" variant="outline" onPress={clearFilters} />
+            <EmptyState
+              title={status !== 'all' ? `No ${label(status)} tickets` : 'No tickets match'}
+              body={
+                status !== 'all'
+                  ? `Nothing in the queue is ${label(status).toLowerCase()}${priority !== 'all' ? ` with ${label(priority).toLowerCase()} priority` : ''}${query.trim() ? ` and matches “${query.trim()}”` : ''}.`
+                  : 'Nothing in the queue matches the current search and priority filters.'
+              }>
+              <Button title="Show all tickets" variant="outline" onPress={clearFilters} accessibilityLabel="Show all tickets" />
             </EmptyState>
           ) : (
             <EmptyState
@@ -128,8 +171,8 @@ export default function TicketList() {
               <Text style={[s.body, { fontWeight: '600', marginVertical: 6 }]}>{t.title}</Text>
               <View style={[s.row, { justifyContent: 'space-between' }]}>
                 <View style={s.row}>
-                  <Badge text={t.status} tone={statusTone[t.status]} />
-                  <Badge text={t.priority} tone={priorityTone[t.priority]} />
+                  <Badge text={t.status} tone={statusTone[t.status]} accessibilityLabel={`Status: ${label(t.status)}`} />
+                  <PriorityBadge priority={t.priority} tone={priorityTone[t.priority]} />
                 </View>
                 <Text style={s.muted}>{nameOf(t.assignee_id)}</Text>
               </View>

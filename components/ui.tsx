@@ -6,11 +6,37 @@ import { Palette, pressFeedback, Tone } from '@/lib/theme';
 
 import { useTheme } from './ThemeProvider';
 
-export function Badge({ text, tone }: { text: string; tone: Tone }) {
+export function Badge({
+  text,
+  tone,
+  accessibilityLabel,
+}: {
+  text: string;
+  tone: Tone;
+  accessibilityLabel?: string;
+}) {
   const { s } = useTheme();
   return (
-    <View style={[s.badge, { backgroundColor: tone.bg, borderColor: tone.solid }]}>
+    <View
+      accessibilityRole="text"
+      accessibilityLabel={accessibilityLabel ?? label(text)}
+      style={[s.badge, { backgroundColor: tone.bg, borderColor: tone.solid }]}>
       <Text style={[s.badgeText, { color: tone.fg }]}>{label(text)}</Text>
+    </View>
+  );
+}
+
+/** Filled priority pill so urgency is readable at a glance, distinct from outlined status badges. */
+export function PriorityBadge({ priority, tone }: { priority: string; tone: Tone }) {
+  const { s } = useTheme();
+  const name = label(priority);
+  return (
+    <View
+      accessibilityRole="text"
+      accessibilityLabel={`Priority: ${name}`}
+      style={[s.priorityBadge, { backgroundColor: tone.solid, borderColor: tone.solid }]}>
+      <View style={[s.priorityMark, { backgroundColor: '#ffffff' }]} />
+      <Text style={s.priorityBadgeText}>{name}</Text>
     </View>
   );
 }
@@ -37,8 +63,13 @@ export function Chip({
       accessibilityState={{ selected: active }}
       aria-selected={active}
       onPress={onPress}
-      style={(state) => [s.chip, active && { backgroundColor: solid, borderColor: solid }, pressFeedback(state, c)]}>
-      <Text style={[s.chipText, active && { color: c.primaryText }]}>{label(text)}</Text>
+      style={(state) => [
+        s.chip,
+        !active && tone ? { backgroundColor: tone.bg, borderColor: tone.solid } : null,
+        active && { backgroundColor: solid, borderColor: solid },
+        pressFeedback(state, c),
+      ]}>
+      <Text style={[s.chipText, !active && tone ? { color: tone.fg } : null, active && { color: c.primaryText }]}>{label(text)}</Text>
     </Pressable>
   );
 }

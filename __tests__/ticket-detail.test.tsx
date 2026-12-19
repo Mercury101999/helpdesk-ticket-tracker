@@ -37,6 +37,7 @@ describe('Ticket detail', () => {
   it('shows technician actions and the comment thread', async () => {
     await renderAs('technician');
     expect(await screen.findByText('Laptop will not power on')).toBeTruthy();
+    expect(screen.getByLabelText('Priority: High')).toBeTruthy();
     expect(screen.getByText('Technician actions')).toBeTruthy();
     expect(await screen.findByText(/swap the power adapter/)).toBeTruthy();
     expect(screen.getByText(/Comments \(2\)/)).toBeTruthy();

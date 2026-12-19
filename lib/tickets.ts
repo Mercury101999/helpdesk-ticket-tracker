@@ -9,8 +9,23 @@ export function sortTickets(tickets: Ticket[]): Ticket[] {
   );
 }
 
-export function filterTickets(tickets: Ticket[], status: Status | 'all', priority: Priority | 'all'): Ticket[] {
-  return tickets.filter((t) => (status === 'all' || t.status === status) && (priority === 'all' || t.priority === priority));
+export function filterTickets(
+  tickets: Ticket[],
+  status: Status | 'all',
+  priority: Priority | 'all',
+  query = '',
+): Ticket[] {
+  const needle = query.trim().toLowerCase();
+  return tickets.filter((t) => {
+    if (status !== 'all' && t.status !== status) return false;
+    if (priority !== 'all' && t.priority !== priority) return false;
+    if (!needle) return true;
+    return (
+      t.title.toLowerCase().includes(needle) ||
+      String(t.id).includes(needle) ||
+      t.category.toLowerCase().includes(needle)
+    );
+  });
 }
 
 /** Client-side mirror of the RLS select policy: requesters see only their own tickets. */
